@@ -25,6 +25,7 @@
  */
 
 #include "geo-deployment.h"
+#include "ns3-helpers.h"
 
 #include <ns3/core-module.h>
 #include <ns3/mobility-module.h>
@@ -79,14 +80,6 @@ private:
     std::streambuf* m_terminal;
     std::ostream* m_log;
 };
-
-static vanetza::MacAddress ToVanetzaMac(const Mac48Address& mac)
-{
-    uint8_t octets[6];
-    mac.CopyTo(octets);
-    return vanetza::MacAddress(std::initializer_list<uint8_t>(
-        {octets[0], octets[1], octets[2], octets[3], octets[4], octets[5]}));
-}
 
 // 每分钟窗口统计。
 struct MinStats
@@ -374,7 +367,7 @@ int main(int argc, char* argv[])
             for (uint32_t rep = 0; rep < kReps; ++rep)
             {
                 Simulator::Schedule(Seconds(t + rep * repStep),
-                    [&, t, bIdx, rep, minOf, &minStats]()
+                    [&, t, bIdx, rep, minOf]()
                     {
                         std::vector<uint8_t> b = {'G',
                             static_cast<uint8_t>(bIdx & 0xFF),
@@ -405,7 +398,7 @@ int main(int argc, char* argv[])
             for (uint32_t rep = 0; rep < kReps; ++rep)
             {
                 Simulator::Schedule(Seconds(t + rep * repStep),
-                    [&, t, trial, rep, minOf, &minStats]()
+                    [&, t, trial, rep, minOf]()
                     {
                         std::vector<uint8_t> a = {'A',
                             static_cast<uint8_t>(kChosen),

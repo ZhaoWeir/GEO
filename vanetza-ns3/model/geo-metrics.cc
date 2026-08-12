@@ -1,6 +1,5 @@
 #include "geo-metrics.h"
 
-#include <cstdio>
 #include <fstream>
 #include <iomanip>
 #include <sstream>

@@ -17,6 +17,7 @@
  */
 
 #include "geo-deployment.h"
+#include "ns3-helpers.h"
 
 #include <ns3/core-module.h>
 #include <ns3/mobility-module.h>
@@ -34,14 +35,6 @@
 
 using namespace ns3;
 using namespace vanetza_ns3;
-
-static vanetza::MacAddress ToVanetzaMac(const Mac48Address& mac)
-{
-    uint8_t octets[6];
-    mac.CopyTo(octets);
-    return vanetza::MacAddress(std::initializer_list<uint8_t>(
-        {octets[0], octets[1], octets[2], octets[3], octets[4], octets[5]}));
-}
 
 int main(int argc, char* argv[])
 {

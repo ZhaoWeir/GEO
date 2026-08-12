@@ -14,6 +14,7 @@
 #include "geo-router.h"
 #include "gps-service.h"
 #include "link-layer.h"
+#include "ns3-helpers.h"
 
 #include <ns3/core-module.h>
 #include <ns3/mobility-module.h>
@@ -25,41 +26,13 @@
 #include <vanetza/btp/data_indication.hpp>
 #include <vanetza/units/angle.hpp>
 
-#include <ctime>
 #include <iostream>
-#include <sstream>
 #include <vector>
 
 using namespace ns3;
 using namespace vanetza_ns3;
 
 NS_LOG_COMPONENT_DEFINE("GeoRoutingExample");
-
-namespace
-{
-
-// Helper to turn an NS-3 Mac48Address into a vanetza::MacAddress.
-vanetza::MacAddress ToVanetzaMac(const Mac48Address& mac)
-{
-    uint8_t octets[6];
-    mac.CopyTo(octets);
-    return vanetza::MacAddress(std::initializer_list<uint8_t>({octets[0], octets[1], octets[2],
-                                                               octets[3], octets[4], octets[5]}));
-}
-
-// Build a pcap prefix under /tmp carrying a timestamp, e.g.
-//   /tmp/geo-routing-example_20260811_115530
-std::string MakePcapPrefix(const std::string& name)
-{
-    std::time_t now = std::time(nullptr);
-    char buf[32];
-    std::strftime(buf, sizeof(buf), "%Y%m%d_%H%M%S", std::localtime(&now));
-    std::ostringstream oss;
-    oss << "/tmp/" << name << "_" << buf;
-    return oss.str();
-}
-
-} // namespace
 
 int main(int argc, char* argv[])
 {

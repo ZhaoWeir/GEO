@@ -15,6 +15,7 @@
 #include "geo-router.h"
 #include "gps-service.h"
 #include "link-layer.h"
+#include "ns3-helpers.h"
 
 #include <ns3/core-module.h>
 #include <ns3/mobility-module.h>
@@ -27,35 +28,13 @@
 
 #include <atomic>
 #include <cassert>
-#include <ctime>
 #include <iostream>
-#include <sstream>
 #include <vector>
 
 using namespace ns3;
 using namespace vanetza_ns3;
 
 static std::atomic<bool> g_received(false);
-
-// Build a pcap prefix under /tmp carrying a timestamp, e.g.
-//   /tmp/geo-router-test_20260811_115530
-static std::string MakePcapPrefix(const std::string& name)
-{
-    std::time_t now = std::time(nullptr);
-    char buf[32];
-    std::strftime(buf, sizeof(buf), "%Y%m%d_%H%M%S", std::localtime(&now));
-    std::ostringstream oss;
-    oss << "/tmp/" << name << "_" << buf;
-    return oss.str();
-}
-
-static vanetza::MacAddress ToVanetzaMac(const Mac48Address& mac)
-{
-    uint8_t octets[6];
-    mac.CopyTo(octets);
-    return vanetza::MacAddress(std::initializer_list<uint8_t>(
-        {octets[0], octets[1], octets[2], octets[3], octets[4], octets[5]}));
-}
 
 int main(int argc, char* argv[])
 {

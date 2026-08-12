@@ -17,6 +17,7 @@
  */
 
 #include "geo-deployment.h"
+#include "ns3-helpers.h"
 
 #include <ns3/core-module.h>
 #include <ns3/mobility-module.h>
@@ -129,13 +130,6 @@ static void PrintAsciiLineChart(const std::string& title,
     std::cout << "      试验次数 (1.." << n << ")\n\n";
 }
 
-static vanetza::MacAddress ToVanetzaMac(const Mac48Address& mac)
-{
-    uint8_t octets[6];
-    mac.CopyTo(octets);
-    return vanetza::MacAddress(std::initializer_list<uint8_t>(
-        {octets[0], octets[1], octets[2], octets[3], octets[4], octets[5]}));
-}
 
 // 每个试验轮次的结果。
 struct RoundResult
