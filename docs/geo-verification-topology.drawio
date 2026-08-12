@@ -1,0 +1,209 @@
+<mxfile host="app.diagrams.net" agent="CodeBuddy" version="24.0.0">
+  <diagram id="geo-topology" name="GEO模态验证拓扑">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1000" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ============ 场景A：模态生命周期 ============ -->
+        <mxCell id="sA_title" value="场景A｜GEO模态生命周期（加载 / 配置下发 / 卸载）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="30" width="520" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="sA_box" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E3F2FD;strokeColor=#1976D2;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="70" width="520" height="150" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sA_gns" value="GeoNetworking&#xa;协议栈实例" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#616161;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="80" y="120" width="130" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="sA_cfg" value="配置下发&#xa;· 矩形广播域 Area&#xa;· MIB参数&#xa;· area_size校验" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#FB8C00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="240" y="120" width="150" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="sA_unload" value="卸载&#xa;反注册/清空&#xa;不再收发" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFEBEE;strokeColor=#E53935;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="420" y="120" width="110" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="sA_e1" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1976D2;strokeWidth=1.5;" edge="1" parent="1" source="sA_gns" target="sA_cfg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="sA_e2" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#1976D2;strokeWidth=1.5;" edge="1" parent="1" source="sA_cfg" target="sA_unload">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="sA_lbl1" value="Load" style="edgeLabel;html=1;fontSize=10;fontColor=#1565C0;" vertex="1" connectable="0" parent="sA_e1">
+          <mxGeometry x="-0.2" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="sA_lbl2" value="Configure" style="edgeLabel;html=1;fontSize=10;fontColor=#1565C0;" vertex="1" connectable="0" parent="sA_e2">
+          <mxGeometry x="-0.2" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- ============ 场景B：区域内广播（矩形） ============ -->
+        <mxCell id="sB_title" value="场景B｜区域内广播（矩形广播域 GBC）+ 区域外零接收" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="620" y="30" width="560" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- 矩形广播域（虚线框） -->
+        <mxCell id="sB_area" value="矩形广播域 Rectangle{a=80m, b=60m}&#xa;中心：源节点 (0,0)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;dashed=1;fontSize=11;fontColor=#1B5E20;" vertex="1" parent="1">
+          <mxGeometry x="700" y="140" width="380" height="260" as="geometry" />
+        </mxCell>
+
+        <!-- 源节点 -->
+        <mxCell id="sB_src" value="源 Node0&#xa;(0,0) MAC:00:00:00:00:00:00" style="ellipse;whiteSpace=wrap;html=1;fillColor=#D32F2F;strokeColor=#B71C1C;fontColor=#FFFFFF;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="880" y="270" width="70" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- 区域内节点 -->
+        <mxCell id="sB_in1" value="Node1&#xa;(40,0)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#66BB6A;strokeColor=#2E7D32;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="830" y="175" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="sB_in2" value="Node2&#xa;(-40,0)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#66BB6A;strokeColor=#2E7D32;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="940" y="175" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="sB_in3" value="Node3&#xa;(0,40)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#66BB6A;strokeColor=#2E7D32;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="270" width="50" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="sB_in4" value="Node4&#xa;(0,-40)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#66BB6A;strokeColor=#2E7D32;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="830" y="330" width="50" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 区域外节点（物理可达但边界外） -->
+        <mxCell id="sB_out1" value="Node5&#xa;(-120,0) 区域外" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EF9A9A;strokeColor=#C62828;fontColor=#FFFFFF;fontSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="560" y="270" width="60" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="sB_out2" value="Node6&#xa;(120,0) 区域外" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EF9A9A;strokeColor=#C62828;fontColor=#FFFFFF;fontSize=10;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="270" width="60" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- 覆盖标签 -->
+        <mxCell id="sB_lbl" value="区域内接收=100% · 区域外=0" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=12;fontStyle=1;fontColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="820" y="105" width="220" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- ============ 场景C：应用层任播 ============ -->
+        <mxCell id="sC_title" value="场景C｜应用层任播（GBC + 选择策略）&amp;nbsp;&amp;nbsp;就近选择 / 负载分担" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=#6A1B9A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="290" width="600" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sC_grp" value="任播组区域（矩形组域）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3E5F5;strokeColor=#8E24AA;dashed=1;fontSize=11;fontColor=#4A148C;" vertex="1" parent="1">
+          <mxGeometry x="100" y="380" width="420" height="200" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sC_src" value="任播请求源&#xa;RequestGbc → 组区域" style="ellipse;whiteSpace=wrap;html=1;fillColor=#D32F2F;strokeColor=#B71C1C;fontColor=#FFFFFF;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="30" y="440" width="70" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- 任播组候选节点 -->
+        <mxCell id="sC_c1" value="候选A&#xa;距离最近" style="ellipse;whiteSpace=wrap;html=1;fillColor=#AB47BC;strokeColor=#6A1B9A;fontColor=#FFFFFF;fontSize=10;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="150" y="410" width="60" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="sC_c2" value="候选B" style="ellipse;whiteSpace=wrap;html=1;fillColor=#BA68C8;strokeColor=#6A1B9A;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="270" y="410" width="60" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="sC_c3" value="候选C" style="ellipse;whiteSpace=wrap;html=1;fillColor=#BA68C8;strokeColor=#6A1B9A;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="380" y="410" width="60" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="sC_c4" value="候选D" style="ellipse;whiteSpace=wrap;html=1;fillColor=#BA68C8;strokeColor=#6A1B9A;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="270" y="500" width="60" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- 任播请求流 -->
+        <mxCell id="sC_flow" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#AB47BC;strokeWidth=2;dashed=1;" edge="1" parent="1" source="sC_src" target="sC_grp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="sC_flowlbl" value="GBC 任播组请求（全员收到）" style="edgeLabel;html=1;fontSize=10;fontColor=#6A1B9A;" vertex="1" connectable="0" parent="sC_flow">
+          <mxGeometry x="-0.3" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="sC_resp" value="仅1个节点响应（就近→候选A；负载分担→轮询）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;fontStyle=2;fontColor=#4A148C;" vertex="1" parent="1">
+          <mxGeometry x="130" y="330" width="420" height="25" as="geometry" />
+        </mxCell>
+
+        <!-- ============ 场景D：多跳转发路径（连通性） ============ -->
+        <mxCell id="sD_title" value="场景D｜业务连通性 · 多跳转发路径 &amp;nbsp;与&amp;nbsp; 多轮指标采集" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=14;fontStyle=1;fontColor=#C62828;" vertex="1" parent="1">
+          <mxGeometry x="620" y="470" width="580" height="30" as="geometry" />
+        </mxCell>
+
+        <!-- 链式多跳转发路径 -->
+        <mxCell id="sD_lbl" value="链式拓扑：多跳 GeoNetworking 转发路径（Greedy / CBF）" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=11;fontColor=#424242;" vertex="1" parent="1">
+          <mxGeometry x="620" y="510" width="580" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sD_h1" value="源&#xa;S" style="ellipse;whiteSpace=wrap;html=1;fillColor=#D32F2F;strokeColor=#B71C1C;fontColor=#FFFFFF;fontSize=11;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="620" y="560" width="60" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="sD_r1" value="中继1&#xa;转发" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFA726;strokeColor=#E65100;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="740" y="560" width="60" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="sD_r2" value="中继2&#xa;转发" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFA726;strokeColor=#E65100;fontColor=#FFFFFF;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="860" y="560" width="60" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="sD_d1" value="目标&#xa;D（区域内）" style="ellipse;whiteSpace=wrap;html=1;fillColor=#66BB6A;strokeColor=#2E7D32;fontColor=#FFFFFF;fontSize=10;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="980" y="560" width="80" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sD_e1" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#E65100;strokeWidth=2;endArrow=block;" edge="1" parent="1" source="sD_h1" target="sD_r1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="sD_e2" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#E65100;strokeWidth=2;endArrow=block;" edge="1" parent="1" source="sD_r1" target="sD_r2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="sD_e3" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#E65100;strokeWidth=2;endArrow=block;" edge="1" parent="1" source="sD_r2" target="sD_d1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="sD_e1lbl" value="跳1" style="edgeLabel;html=1;fontSize=9;fontColor=#E65100;" vertex="1" connectable="0" parent="sD_e1">
+          <mxGeometry x="-0.2" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="sD_e2lbl" value="跳2" style="edgeLabel;html=1;fontSize=9;fontColor=#E65100;" vertex="1" connectable="0" parent="sD_e2">
+          <mxGeometry x="-0.2" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+        <mxCell id="sD_e3lbl" value="跳3" style="edgeLabel;html=1;fontSize=9;fontColor=#E65100;" vertex="1" connectable="0" parent="sD_e3">
+          <mxGeometry x="-0.2" relative="1" as="geometry"><mxPoint as="offset" /></mxGeometry>
+        </mxCell>
+
+        <!-- 指标采集框 -->
+        <mxCell id="sD_metric" value="多轮指标采集（20轮）&#xa;· 广播覆盖成功率&#xa;· 任播命中准确率&#xa;· 端到端时延（均值/方差/最值）&#xa;· 节点进程RSS占用&#xa;· 路径切换时长（可选增强）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF8E1;strokeColor=#F9A825;fontSize=11;align=left;spacingLeft=8;" vertex="1" parent="1">
+          <mxGeometry x="620" y="660" width="360" height="150" as="geometry" />
+        </mxCell>
+
+        <!-- ============ 图例 ============ -->
+        <mxCell id="legend" value="图例" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=13;fontStyle=1;fontColor=#000000;" vertex="1" parent="1">
+          <mxGeometry x="40" y="830" width="80" height="25" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_src" value="" style="ellipse;whiteSpace=wrap;html=1;fillColor=#D32F2F;strokeColor=#B71C1C;" vertex="1" parent="1">
+          <mxGeometry x="40" y="860" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_src_t" value="源节点" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="70" y="860" width="80" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_in" value="" style="ellipse;whiteSpace=wrap;html=1;fillColor=#66BB6A;strokeColor=#2E7D32;" vertex="1" parent="1">
+          <mxGeometry x="40" y="890" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_in_t" value="区域内目标（接收）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="70" y="890" width="140" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_out" value="" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EF9A9A;strokeColor=#C62828;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="230" y="890" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_out_t" value="区域外节点（零接收）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="260" y="890" width="150" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_relay" value="" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFA726;strokeColor=#E65100;" vertex="1" parent="1">
+          <mxGeometry x="440" y="890" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_relay_t" value="中继转发节点" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="470" y="890" width="120" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_anycast" value="" style="ellipse;whiteSpace=wrap;html=1;fillColor=#AB47BC;strokeColor=#6A1B9A;" vertex="1" parent="1">
+          <mxGeometry x="620" y="890" width="20" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_anycast_t" value="任播组候选" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="650" y="890" width="110" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_area" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#2E7D32;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="800" y="885" width="40" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_area_t" value="广播/任播区域" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="850" y="890" width="120" height="20" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

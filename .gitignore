@@ -1,0 +1,35 @@
+# --- 构建产物 ---
+/build/
+build/
+*.o
+*.a
+*.so
+*.d
+
+# --- NS-3 / Vanetza 构建中间文件 ---
+vanetza-ns3/build/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+
+# --- 运行产物（日志与数据）---
+*.log
+*.csv
+
+# --- 第三方依赖源码（体积大，通过官方渠道获取，不纳入本仓库）---
+# 完整 NS-3.40 源码（ns-allinone-3.40）与 Vanetza 源码由 setup.sh 拉取/构建，
+# 仅保留 extract.done 标记。如需依赖请参考 README / setup.sh。
+third_party/ns-allinone-3.40/
+third_party/vanetza/
+
+# --- 本地工具数据（非工程内容）---
+.codebuddy/
+.logs/
+
+# --- 编辑器 / 系统临时文件 ---
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
