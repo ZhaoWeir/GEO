@@ -124,6 +124,8 @@ int main(int argc, char* argv[])
     constexpr double   kChangeTime = 600.0;  // 第 10 分钟变更广播域
     constexpr uint32_t kTotal = 7;           // 节点数
     constexpr uint32_t kChosen = 4;          // 任播策略：最近成员 M1(node4)
+    // 每 5s 一个负载点且广播/任播交替 → 各 180 次（30min*60/5/2）。
+    constexpr uint32_t kLoadCount = 180;
 
     // 拓扑。
     const std::vector<Vector> pos = {
@@ -188,6 +190,17 @@ int main(int argc, char* argv[])
         deps.emplace_back(std::move(dep));
     }
 
+    // 部署确认日志（每节点位置 + Load/Configure 状态）。
+    for (uint32_t i = 0; i < kTotal; ++i)
+    {
+        std::cout << "[中文日志][部署] 节点" << i << " pos=("
+                  << std::fixed << std::setprecision(0) << pos[i].x << ","
+                  << pos[i].y << ") Load=" << (deps[i]->IsLoaded() ? "是" : "否")
+                  << " Configure=" << (deps[i]->IsConfigured() ? "是" : "否") << "\n";
+    }
+    std::cout << "[中文日志][部署] 全部 " << kTotal << " 节点 GEO 模态部署完成；"
+              << "广播域初始为 A 区(a=80,b=60)，hop_limit=5\n";
+
     const uint16_t appPort = 0x1234;
 
     // ------------------------------------------------------------------
@@ -236,12 +249,27 @@ int main(int argc, char* argv[])
                     if (bIdx >= seen.size()) return;
                     if (seen[bIdx]) return;
                     seen[bIdx] = true;
-                    if (idx == 1) minStats[m].a1Recv++;
-                    else if (idx == 2) minStats[m].a2Recv++;
-                    else if (idx == 3) {
+                    if (idx == 1) {
+                        minStats[m].a1Recv++;
+                        // 采样日志：首条 + 每 60 条
+                        if (bIdx == 0 || bIdx % 60 == 0)
+                            std::cout << "  [中文日志][接收] t=" << std::fixed
+                                      << std::setprecision(1) << nowS
+                                      << "s A1 收到广播 #" << (bIdx + 1) << "\n";
+                    } else if (idx == 2) {
+                        minStats[m].a2Recv++;
+                        if (bIdx == 0 || bIdx % 60 == 0)
+                            std::cout << "  [中文日志][接收] t=" << std::fixed
+                                      << std::setprecision(1) << nowS
+                                      << "s A2 收到广播 #" << (bIdx + 1) << "\n";
+                    } else if (idx == 3) {
                         minStats[m].b1Recv++;
-                        if (b1FirstRecvNs == 0 && changeNs > 0)
+                        if (b1FirstRecvNs == 0 && changeNs > 0) {
                             b1FirstRecvNs = Simulator::Now().GetNanoSeconds();
+                            std::cout << "  [中文日志][接收] t=" << std::fixed
+                                      << std::setprecision(1) << nowS
+                                      << "s B1 首次收到广播（变更后纳入 A+B 区，生效）\n";
+                        }
                     }
                 } else if (payload[0] == 'A') {
                     // 任播请求: 'A', chosen, trial_lo, trial_hi
@@ -253,6 +281,12 @@ int main(int argc, char* argv[])
                         if (hIdx >= anyHandled.size()) return;
                         if (anyHandled[hIdx]) return;               // 去重
                         anyHandled[hIdx] = true;
+                        // 采样日志：成员收到请求
+                        if (trial == 0 || trial % 60 == 0)
+                            std::cout << "  [中文日志][接收] t=" << std::fixed
+                                      << std::setprecision(1) << nowS
+                                      << "s 任播成员 M" << (idx - 3)
+                                      << " 收到请求 #" << (trial + 1) << "\n";
                         if (chosen == idx) {
                             if (anyReqRecvNs[trial] == 0)
                                 anyReqRecvNs[trial] = Simulator::Now().GetNanoSeconds();
@@ -260,7 +294,12 @@ int main(int argc, char* argv[])
                                                          static_cast<uint8_t>(idx),
                                                          static_cast<uint8_t>(trial & 0xFF),
                                                          static_cast<uint8_t>(trial >> 8)};
-                            self->RequestShb(0x1234, resp);
+                            bool ok = self->RequestShb(0x1234, resp);
+                            if (ok && (trial == 0 || trial % 60 == 0))
+                                std::cout << "  [中文日志][响应] t=" << std::fixed
+                                          << std::setprecision(1) << nowS
+                                          << "s 成员 M" << (idx - 3)
+                                          << " 被选中，回传响应 #" << (trial + 1) << "\n";
                         }
                     }
                 } else if (payload[0] == 'R') {
@@ -278,6 +317,12 @@ int main(int argc, char* argv[])
                                     (anyReplyNs[trial] - anyReqRecvNs[trial]) / 1e6;
                                 minStats[m].latCount++;
                             }
+                            // 采样日志：源收到响应
+                            if (trial == 0 || trial % 60 == 0)
+                                std::cout << "  [中文日志][响应] t=" << std::fixed
+                                          << std::setprecision(1) << nowS
+                                          << "s 业务源收到任播响应 #" << (trial + 1)
+                                          << "，成员 M" << (responder - 3) << "\n";
                         }
                     }
                 }
@@ -320,20 +365,30 @@ int main(int argc, char* argv[])
             // 预分配去重槽位：每个节点独立数组都要扩展到位
             for (auto& seen : bcastSeenPerNode)
                 while (seen.size() <= bIdx) seen.push_back(false);
+            // 发送确认日志（首条 + 每 60 条采样一条，控制日志量）
+            if (bIdx == 0 || bIdx % 60 == 0)
+                std::cout << "[中文日志][广播] t=" << std::fixed << std::setprecision(1)
+                          << t << "s 业务源向" << (t >= kChangeTime ? "A+B区" : "A区")
+                          << " 发送广播 #" << (bIdx + 1) << "/" << kLoadCount
+                          << "（冗余重发 " << kReps << " 次）\n";
             for (uint32_t rep = 0; rep < kReps; ++rep)
             {
                 Simulator::Schedule(Seconds(t + rep * repStep),
-                    [&, t, bIdx, rep]()
+                    [&, t, bIdx, rep, minOf, &minStats]()
                     {
                         std::vector<uint8_t> b = {'G',
                             static_cast<uint8_t>(bIdx & 0xFF),
                             static_cast<uint8_t>((bIdx >> 8) & 0xFF)};
                         bool ok = deps[0]->Router()->RequestGbc(
                             currentArea(t), appPort, b);
+                        if (!ok)
+                            std::cout << "[中文日志][警告] 广播 #" << (bIdx + 1)
+                                      << " 发送失败\n";
+                        // 发送计数与实际发送时刻同步累加（仅首次重发计 1 次逻辑广播）
+                        if (rep == 0) minStats[minOf(t)].bcastSent++;
                         assert(ok);
                     });
             }
-            minStats[minOf(t)].bcastSent++;
         }
         else
         {
@@ -342,10 +397,15 @@ int main(int argc, char* argv[])
             while (anyHandled.size() <= (2u * 1024u + trial)) anyHandled.push_back(false);
             while (anyReqRecvNs.size() <= trial) anyReqRecvNs.push_back(0);
             while (anyReplyNs.size() <= trial) anyReplyNs.push_back(0);
+            // 任播请求确认日志（采样）
+            if (trial == 0 || trial % 60 == 0)
+                std::cout << "[中文日志][任播] t=" << std::fixed << std::setprecision(1)
+                          << t << "s 业务源发送任播请求 #" << (trial + 1) << "/"
+                          << kLoadCount << "，期望成员 M1\n";
             for (uint32_t rep = 0; rep < kReps; ++rep)
             {
                 Simulator::Schedule(Seconds(t + rep * repStep),
-                    [&, t, trial, rep]()
+                    [&, t, trial, rep, minOf, &minStats]()
                     {
                         std::vector<uint8_t> a = {'A',
                             static_cast<uint8_t>(kChosen),
@@ -353,10 +413,13 @@ int main(int argc, char* argv[])
                             static_cast<uint8_t>((trial >> 8) & 0xFF)};
                         bool ok = deps[0]->Router()->RequestGbc(
                             currentArea(t), appPort, a);
+                        if (!ok)
+                            std::cout << "[中文日志][警告] 任播请求 #" << (trial + 1)
+                                      << " 发送失败\n";
+                        if (rep == 0) minStats[minOf(t)].anySent++;
                         assert(ok);
                     });
             }
-            minStats[minOf(t)].anySent++;
         }
     }
 
@@ -364,14 +427,42 @@ int main(int argc, char* argv[])
     Simulator::Schedule(Seconds(kChangeTime), [&]()
         {
             changeNs = Simulator::Now().GetNanoSeconds();
+            // 变更前 B1 累计接收（前 10 分钟应全 0，边界过滤）
+            uint32_t b1Before = 0;
+            for (uint32_t m = 0; m < 10; ++m) b1Before += minStats[m].b1Recv;
             std::cout << "[中文日志][配置变更] 第 10 分钟（t=" << kChangeTime
-                      << "s）：广播域从 A 区(a=80,b=60)扩展至 A+B 区(a=120,b=100)，"
-                      << "业务不中断（发送 Area 运行时切换）\n";
+                      << "s）发起变更：广播域 A 区(a=80,b=60) -> A+B 区(a=120,b=100)\n";
+            std::cout << "[中文日志][配置变更] 变更前 0~9 分钟 B1 累计接收=" << b1Before
+                      << "（期望 0，验证变更前边界过滤正确）\n";
+            std::cout << "[中文日志][配置变更] 业务不中断：发送 Area 运行时切换，不重建协议栈\n";
         });
+
+    // 每 5 分钟进度汇总日志（t = 300, 900, 1500, 2100...，规避变更点 600）。
+    for (double p = 300.0; p < kTotalMinutes * 60.0; p += 300.0)
+    {
+        Simulator::Schedule(Seconds(p), [&, p]()
+            {
+                uint32_t bs = 0, a1 = 0, a2 = 0, b1 = 0;
+                uint32_t as = 0, hit = 0; double lat = 0; uint32_t lc = 0;
+                for (uint32_t m = 0; m < kTotalMinutes; ++m)
+                {
+                    const MinStats& s = minStats[m];
+                    bs += s.bcastSent; a1 += s.a1Recv; a2 += s.a2Recv; b1 += s.b1Recv;
+                    as += s.anySent; hit += s.anyHit; lat += s.latSum; lc += s.latCount;
+                }
+                std::cout << "[中文日志][进度] t=" << std::fixed << std::setprecision(0)
+                          << p << "s 累计: 广播发送=" << bs
+                          << " A1接收率=" << (bs ? 100.0 * a1 / bs : 0.0) << "%"
+                          << " A2接收率=" << (bs ? 100.0 * a2 / bs : 0.0) << "%"
+                          << " B1接收=" << b1
+                          << " 任播命中率=" << (as ? 100.0 * hit / as : 0.0) << "%"
+                          << " 时延均值=" << (lc ? lat / lc : 0.0) << "ms\n";
+            });
+    }
 
     // 变更后快速复测：t = kChangeTime + 1 起，连续 3 轮（每轮 3 广播 + 3 任播，间隔 0.5s）。
     // 快速复测计数合并进分钟窗口，最终以"变更后 B1 可接收 + 命中正确"验证生效。
-    std::cout << "[中文日志][配置变更] 变更后将执行 3 轮快速复测（每轮 3 广播 + 3 任播）\n";
+    std::cout << "[中文日志][配置变更] 变更后持续负载即多轮快速复测，验证新配置生效\n";
 
     // 驱动 Vanetza 协议栈（每 1s 推进，覆盖 30 分钟）。
     const double simEnd = kTotalMinutes * 60.0 + 2.0;
