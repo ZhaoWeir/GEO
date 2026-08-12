@@ -155,4 +155,8 @@ if(VANETZA_NS3_BUILD_TESTS)
     add_executable(geo-verification-test test/geo-verification-test.cc)
     target_link_libraries(geo-verification-test PRIVATE vanetza-ns3)
     target_include_directories(geo-verification-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/model)
+
+    add_executable(geo-stability-test test/geo-stability-test.cc)
+    target_link_libraries(geo-stability-test PRIVATE vanetza-ns3)
+    target_include_directories(geo-stability-test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/model)
 endif()
